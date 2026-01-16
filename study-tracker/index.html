@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>Study Tracker</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📚 Study Tracker</h1>
+            <p id="date-display">Loading...</p>
+            <nav>
+                <button class="nav-btn active" data-screen="home">Home</button>
+                <button class="nav-btn" data-screen="calendar">Calendar</button>
+                <button class="nav-btn" data-screen="tasks">Tasks</button>
+                <button class="nav-btn" data-screen="progress">Progress</button>
+                <button class="nav-btn" data-screen="settings">Settings</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <div id="home" class="screen active">
+        <div class="container">
+            <div id="status-message" class="status-message" style="display: none;"></div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Today</div>
+                    <div class="stat-value" id="today-status">✓</div>
+                    <div class="stat-sub" id="today-hours">0h studied</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Streak</div>
+                    <div class="stat-value" id="current-streak">0</div>
+                    <div class="stat-sub">days</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Best</div>
+                    <div class="stat-value" id="longest-streak">0</div>
+                    <div class="stat-sub">days</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">This Week</div>
+                    <div class="stat-value" id="week-consistency">0/7</div>
+                    <div class="stat-sub">days showed up</div>
+                </div>
+            </div>
+
+            <div class="timer-section">
+                <h2>Let's Focus</h2>
+                <div class="timer-minimum">Your minimum today: <strong id="timer-min">30 minutes</strong></div>
+                <div class="timer-display" id="timer-display">0:00:00</div>
+                <div id="minimum-achieved" style="display: none; color: #10b981; margin: 16px 0; font-weight: 600;">
+                    ✓ You've met your minimum! Keep going if you want. 💪
+                </div>
+                <div class="timer-buttons">
+                    <button class="btn btn-success" id="timer-start">▶ Start</button>
+                    <button class="btn btn-primary" id="timer-stop" style="display: none;">⏸ Stop</button>
+                    <button class="btn btn-secondary" id="timer-reset">↻ Reset</button>
+                </div>
+
+                <div class="quick-log">
+                    <button class="btn btn-secondary btn-sm" data-quick-log="0.5">30 min</button>
+                    <button class="btn btn-secondary btn-sm" data-quick-log="1">1 hour</button>
+                    <button class="btn btn-secondary btn-sm" data-quick-log="1.5">1.5 hours</button>
+                </div>
+            </div>
+
+            <div class="manual-log-section">
+                <h3 style="margin-bottom: 16px;">Or Log Custom Time</h3>
+                <div class="form-group">
+                    <label for="manual-hours">Hours Studied</label>
+                    <input type="number" id="manual-hours" step="0.25" min="0" max="24" placeholder="e.g., 2.5">
+                </div>
+                <div class="form-group">
+                    <label for="manual-notes">What did you study?</label>
+                    <input type="text" id="manual-notes" placeholder="e.g., Math chapter 5">
+                </div>
+                <button class="btn btn-success" style="width: 100%;" id="log-manual-btn">✓ Log Session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CALENDAR SCREEN -->
+    <div id="calendar" class="screen">
+        <div class="container">
+            <div class="calendar-header">
+                <h2 id="calendar-month">January 2025</h2>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-secondary btn-sm" id="prev-month">← Prev</button>
+                    <button class="btn btn-secondary btn-sm" id="next-month">Next →</button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+    </div>
+
+    <!-- TASKS SCREEN -->
+    <div id="tasks" class="screen">
+        <div class="container">
+            <div class="task-form">
+                <h2>✏️ Add Assignment</h2>
+                <div class="form-group">
+                    <label for="task-title">Task</label>
+                    <input type="text" id="task-title" placeholder="What do you need to do?">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label for="task-deadline">Deadline</label>
+                        <input type="datetime-local" id="task-deadline">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 12px;" id="add-task-btn">+ Add Task</button>
+            </div>
+
+            <div id="tasks-empty" style="display: none;">
+                <div class="empty-state">
+                    <div style="font-size: 48px; margin-bottom: 16px;">✓</div>
+                    <p>No tasks yet. Great work!</p>
+                    <p style="font-size: 12px;">Add tasks above to stay organized</p>
+                </div>
+            </div>
+
+            <div id="tasks-list"></div>
+        </div>
+    </div>
+
+    <!-- PROGRESS SCREEN -->
+    <div id="progress" class="screen">
+        <div class="container">
+            <h2 style="margin-bottom: 24px;">📊 Weekly Consistency</h2>
+            
+            <div class="chart-container">
+                <h3 style="margin-bottom: 16px; font-size: 14px; color: var(--text-tertiary); text-transform: uppercase;">Study Days This Week</h3>
+                <div class="week-chart" id="week-chart"></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Days Consistent</div>
+                    <div class="stat-value" id="days-consistent">0/7</div>
+                    <div class="stat-sub">showed up</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Hours</div>
+                    <div class="stat-value" id="weekly-total">0h</div>
+                    <div class="stat-sub">this week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Daily Average</div>
+                    <div class="stat-value" id="weekly-avg">0h</div>
+                    <div class="stat-sub">per day</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pattern</div>
+                    <div class="stat-value" id="week-pattern">-</div>
+                    <div class="stat-sub">this week</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="settings" class="screen">
+        <div class="container">
+            <h2 style="margin-bottom: 24px;">⚙️ Your Habit Settings</h2>
+
+            <div class="settings-group">
+                <h3>📚 Your Daily Target</h3>
+                <div class="setting-item">
+                    <div>
+                        <label style="display: block; font-weight: 600;">Minimum Daily (won't break streak)</label>
+                        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">
+                            Study at least this much each day. No shame if it's the minimum.
+                        </p>
+                    </div>
+                    <select id="minimum-daily">
+                        <option value="0.25">15 min</option>
+                        <option value="0.5" selected>30 min</option>
+                        <option value="0.75">45 min</option>
+                        <option value="1">1 hour</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <label style="display: block; font-weight: 600;">Stretch Goal (nice to have)</label>
+                        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">
+                            Aim for this if you can. No pressure if you don't hit it.
+                        </p>
+                    </div>
+                    <input type="number" id="stretch-goal" min="1" max="24">
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>💚 Recovery System</h3>
+                <div class="setting-item">
+                    <div>
+                        <label style="display: block; font-weight: 600;">Grace Days This Month</label>
+                        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">
+                            Free passes if life happens. Resets monthly.
+                        </p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 20px; font-weight: 700; color: var(--success);" id="grace-remaining">2/2</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>💬 Why I Started</h3>
+                <div class="form-group">
+                    <label for="why-started">What's your reason for studying?</label>
+                    <textarea id="why-started" style="width: 100%; padding: 12px; background: var(--bg-tertiary); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-family: inherit; min-height: 80px;" placeholder="e.g., Want to ace my exams, Build new skills..."></textarea>
+                    <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">
+                        We'll show you this on hard days to remind you why you started.
+                    </p>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>🔔 Notifications</h3>
+                <div class="setting-item">
+                    <div>
+                        <label style="display: block; font-weight: 600;">Daily Check-in</label>
+                        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">
+                            Gentle reminder (not pushy)
+                        </p>
+                    </div>
+                    <div class="toggle" id="notif-toggle"></div>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <label for="notif-time" style="display: block; font-weight: 600;">Check-in Time</label>
+                    </div>
+                    <input type="time" id="notif-time">
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>⚠️ Data</h3>
+                <div class="setting-item">
+                    <div>
+                        <label style="display: block; font-weight: 600;">Clear All Data</label>
+                        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">
+                            Delete everything (cannot be undone)
+                        </p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="clear-data-btn">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NIGHT REVIEW MODAL -->
+    <div id="night-review-modal" class="night-review-modal">
+        <div class="night-review-content">
+            <h2>End of Day</h2>
+            <p>Did you show up today?</p>
+            
+            <div class="night-review-buttons">
+                <button class="btn btn-success" id="review-yes">✓ Yes</button>
+                <button class="btn btn-secondary" id="review-no">✗ No</button>
+            </div>
+
+            <div id="night-review-message" style="padding: 16px; background: var(--bg-tertiary); border-radius: 8px; margin-bottom: 24px; text-align: center;"></div>
+
+            <div id="reflection-section" style="display: none; margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 12px; font-weight: 600;">
+                    What went well today? (Optional)
+                </label>
+                <textarea id="reflection-text" style="width: 100%; padding: 12px; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-family: inherit; min-height: 60px;" placeholder="Just for you..."></textarea>
+            </div>
+
+            <button class="btn btn-secondary" style="width: 100%;" id="dismiss-review-btn">
+                Dismiss
+            </button>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
